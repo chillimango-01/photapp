@@ -1,0 +1,2282 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>WildShot</title>
+<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
+<style>
+*{box-sizing:border-box}
+body{margin:0;font-family:Arial,sans-serif;background:#101510;color:#fff}
+.app{max-width:720px;margin:auto;padding:28px 20px}
+h1{font-size:46px;margin:0 0 6px}
+.subtitle{color:#b9c5b9;font-size:18px;margin-bottom:30px}
+.card{background:#1b231b;border-radius:16px;padding:22px;margin-bottom:18px}
+label{display:block;margin:16px 0 8px;font-weight:bold}
+select,input,button{width:100%;padding:15px;border:0;border-radius:10px;font-size:16px}
+select,input{background:#303a30;color:#fff}
+input::placeholder{color:#9eaa9e}
+button{background:#6fa35c;color:#fff;font-weight:bold;cursor:pointer;margin-top:12px}
+button:hover{background:#82b96b}
+.location-box{background:#283428;padding:16px;border-radius:12px}
+.status{margin-top:10px;color:#b9c5b9;font-size:14px;line-height:1.5}
+.result{display:none}
+#map{width:100%;height:420px;border-radius:12px;margin-top:15px;background:#283428}
+.map-note{color:#9eaa9e;font-size:13px;margin-top:8px;line-height:1.4}
+.result h2{margin-top:0}
+.small{color:#9eaa9e;font-size:13px;line-height:1.5}
+
+.weather-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:12px;margin-top:15px}
+.weather-item{background:#283428;padding:16px;border-radius:12px}
+.weather-label{color:#b9c5b9;margin-bottom:8px}
+@media (max-width:600px){.weather-grid{grid-template-columns:1fr 1fr}}
+
+.records-list{margin-top:15px}
+.record{background:#202920;padding:15px;border-radius:12px;margin-top:12px}
+.record-title{font-weight:bold;font-size:18px;margin-bottom:5px}
+.record-info{color:#b9c5b9;line-height:1.6}
+.record-note{color:#9eaa9e;font-size:13px;margin-top:12px;line-height:1.5}
+
+.score-box{background:#283428;border-radius:14px;padding:20px;text-align:center;margin-top:15px}
+.score-number{font-size:58px;font-weight:bold}
+.score-label{font-size:20px;margin-top:5px}
+.advice-box{background:#202920;border-radius:12px;padding:16px;margin-top:15px;line-height:1.6}
+
+.settings-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:15px}
+.setting-item{background:#283428;padding:15px;border-radius:12px}
+.setting-label{color:#b9c5b9;font-size:14px;margin-bottom:7px}
+.setting-value{font-size:18px;font-weight:bold}
+.settings-note{color:#9eaa9e;font-size:13px;margin-top:15px;line-height:1.5}
+@media (max-width:600px){.settings-grid{grid-template-columns:1fr 1fr}}
+
+.best-time-box{background:#283428;border-radius:14px;padding:20px;text-align:center;margin-top:15px}
+.best-time-main{font-size:28px;font-weight:bold}
+.best-time-label{font-size:18px;margin-top:7px}
+.best-time-reason{color:#b9c5b9;margin-top:12px;line-height:1.6}
+
+.save-row{display:grid;grid-template-columns:1fr 160px;gap:10px;margin-top:15px}
+.saved-location{background:#202920;padding:14px;border-radius:12px;margin-top:10px;cursor:pointer}
+.saved-location:hover{background:#293529}
+.saved-location-name{font-weight:bold;font-size:17px}
+.saved-location-info{color:#b9c5b9;font-size:13px;margin-top:5px;line-height:1.5}
+.delete-save{width:auto;padding:8px 12px;margin-top:8px;background:#4a302f}
+@media (max-width:600px){.save-row{grid-template-columns:1fr}}
+
+.trip-plan{background:#283428;border-radius:14px;padding:18px;margin-top:15px}
+.trip-plan-title{font-size:24px;font-weight:bold;margin-bottom:14px}
+.trip-plan-row{padding:11px 0;border-bottom:1px solid #394339;line-height:1.5}
+.trip-plan-row:last-child{border-bottom:0}
+.trip-plan-label{color:#b9c5b9}
+.trip-plan-recommendation{background:#202920;padding:15px;border-radius:12px;margin-top:15px;line-height:1.6}
+
+.season-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:15px}
+.season-item{background:#283428;padding:15px;border-radius:12px}
+.season-label{color:#b9c5b9;font-size:14px;margin-bottom:7px}
+.season-value{font-size:17px;font-weight:bold;line-height:1.4}
+.season-advice{background:#202920;padding:16px;border-radius:12px;margin-top:15px;line-height:1.6}
+@media (max-width:600px){.season-grid{grid-template-columns:1fr 1fr}}
+
+.hotspot-summary{background:#283428;border-radius:14px;padding:18px;text-align:center;margin-top:15px}
+.hotspot-number{font-size:52px;font-weight:bold}
+.hotspot-level{font-size:20px;font-weight:bold;margin-top:5px}
+.hotspot-help{color:#b9c5b9;margin-top:10px;line-height:1.5}
+
+.alert-box{border-radius:14px;padding:18px;margin-top:15px;background:#283428}
+.alert-title{font-size:24px;font-weight:bold}
+.alert-message{margin-top:10px;line-height:1.6}
+.alert-list{margin-top:15px}
+.alert-item{background:#202920;padding:12px;border-radius:10px;margin-top:8px;line-height:1.5}
+
+.log-form{margin-top:15px}
+.log-entry{background:#202920;padding:15px;border-radius:12px;margin-top:10px}
+.log-title{font-size:18px;font-weight:bold}
+.log-info{color:#b9c5b9;font-size:13px;margin-top:6px;line-height:1.6}
+.log-notes{margin-top:8px;line-height:1.5}
+.log-remove{width:auto;padding:8px 12px;margin-top:10px;background:#4a302f}
+
+.species-intel-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:15px}
+.species-intel-item{background:#283428;padding:15px;border-radius:12px}
+.species-intel-label{color:#b9c5b9;font-size:14px;margin-bottom:7px}
+.species-intel-value{font-size:16px;line-height:1.5}
+.species-intel-advice{background:#202920;padding:16px;border-radius:12px;margin-top:15px;line-height:1.6}
+@media (max-width:600px){.species-intel-grid{grid-template-columns:1fr 1fr}}
+
+.plan-now{background:#6fa35c;border-radius:14px;padding:20px;margin-top:15px;text-align:center}
+.plan-now button{font-size:19px;padding:17px}
+.plan-summary{background:#202920;border-radius:12px;padding:16px;margin-top:15px;text-align:left;line-height:1.7}
+.plan-summary-row{padding:7px 0;border-bottom:1px solid #394339}
+.plan-summary-row:last-child{border-bottom:0}
+.plan-summary-label{color:#b9c5b9}
+.plan-summary-recommendation{margin-top:12px;padding:14px;background:#283428;border-radius:10px}
+
+/* =========================================================
+   WILDSHOT V16 POLISH
+   Visual-only improvements: clearer hierarchy, spacing,
+   touch targets and mobile readability.
+   ========================================================= */
+
+:root{
+  --bg:#0d120d;
+  --card:#182018;
+  --card2:#222d22;
+  --text:#ffffff;
+  --muted:#b9c5b9;
+  --accent:#6fa35c;
+  --accent2:#82b96b;
+  --line:#394339;
+}
+
+body{
+  background:var(--bg);
+  line-height:1.45;
+}
+
+.app{
+  max-width:780px;
+  padding:24px 18px 45px;
+}
+
+h1{
+  font-size:clamp(40px,9vw,58px);
+  letter-spacing:-1px;
+}
+
+.subtitle{
+  font-size:17px;
+  margin-bottom:22px;
+}
+
+.card{
+  background:var(--card);
+  border:1px solid #273127;
+  box-shadow:0 8px 24px rgba(0,0,0,.18);
+  padding:20px;
+  margin-bottom:14px;
+}
+
+.card h2{
+  margin-top:0;
+  margin-bottom:14px;
+}
+
+input,select,button{
+  min-height:50px;
+}
+
+button{
+  background:var(--accent);
+  transition:background .15s ease,transform .05s ease;
+}
+
+button:hover{background:var(--accent2)}
+button:active{transform:translateY(1px)}
+
+#planMyShoot{
+  border:2px solid var(--accent);
+}
+
+#planMyShoot .plan-now{
+  background:transparent;
+  padding:4px 0 0;
+}
+
+#planMyShoot .plan-now button{
+  font-size:20px;
+  min-height:58px;
+}
+
+#map{
+  height:380px;
+}
+
+.weather-grid,
+.settings-grid,
+.season-grid,
+.species-intel-grid{
+  gap:10px;
+}
+
+.weather-item,
+.setting-item,
+.season-item,
+.species-intel-item{
+  background:var(--card2);
+  border:1px solid #344034;
+}
+
+.small,
+.map-note,
+.locationHint,
+.locationStatus,
+.record-note,
+.settings-note{
+  color:var(--muted);
+}
+
+.saved-location,
+.record,
+.log-entry,
+.alert-item{
+  border:1px solid #344034;
+}
+
+@media (max-width:600px){
+  .app{padding:18px 12px 35px}
+  .card{padding:16px}
+  #map{height:330px}
+  .weather-grid,
+  .settings-grid,
+  .season-grid,
+  .species-intel-grid{
+    grid-template-columns:1fr;
+  }
+  .trip-plan-title{font-size:22px}
+  .best-time-main{font-size:25px}
+  .score-number{font-size:50px}
+}
+
+@media (min-width:601px){
+  .weather-grid,
+  .settings-grid,
+  .season-grid,
+  .species-intel-grid{
+    grid-template-columns:1fr 1fr;
+  }
+}
+
+</style>
+</head>
+<body>
+<div class="app">
+<h1>WildShot</h1>
+<div class="subtitle">Wildlife Photographer's Assistant · Prototype v16</div>
+
+<div class="card" id="planMyShoot">
+<h2>🎯 Plan My Shoot</h2>
+
+<div class="plan-now">
+<div style="font-size:18px;margin-bottom:5px">
+Let WildShot pull everything together for you.
+</div>
+<button onclick="buildMyShootPlan()">🎯 PLAN MY SHOOT</button>
+</div>
+
+<div id="myShootPlan" class="plan-summary" style="display:none"></div>
+</div>
+
+
+
+<div class="card">
+<h2>📍 Choose Location</h2>
+<div class="location-box">
+<strong>Current location</strong>
+<div id="locationStatus" class="status">No location selected yet.</div>
+</div>
+<button onclick="useMyLocation()">📍 USE MY LOCATION</button>
+<label for="location">Search a town, postcode or coordinates</label>
+<input id="location" type="text" placeholder="e.g. Bristol, SN1 2AB, or 51.4545, -2.5879">
+<button onclick="searchLocation()">🔎 SEARCH LOCATION</button>
+<div class="small">You can use your current location, a town, a postcode, or exact latitude and longitude.</div>
+</div>
+
+<div class="card">
+<h2>🗺️ Wildlife Map</h2>
+<div id="map"></div>
+<div id="mapStatus" class="map-note">Choose a location to centre the map.</div>
+</div>
+
+<div class="card" id="weather">
+<h2>🌦️ Weather & Photography Conditions</h2>
+
+<div class="weather-grid">
+
+<div class="weather-item">
+<div class="weather-label">🌡️ Temperature</div>
+<strong id="temperature">--</strong>
+</div>
+
+<div class="weather-item">
+<div class="weather-label">💨 Wind</div>
+<strong id="wind">--</strong>
+</div>
+
+<div class="weather-item">
+<div class="weather-label">☁️ Cloud</div>
+<strong id="cloud">--</strong>
+</div>
+
+<div class="weather-item">
+<div class="weather-label">🌅 Sunrise</div>
+<strong id="sunrise">--</strong>
+</div>
+
+<div class="weather-item">
+<div class="weather-label">🌇 Sunset</div>
+<strong id="sunset">--</strong>
+</div>
+
+</div>
+
+<div id="weatherStatus" class="map-note">
+Choose a location to load the weather.
+</div>
+</div>
+
+<div class="card" id="bestTime">
+<h2>🕐 Best Time to Photograph</h2>
+
+<div class="best-time-box">
+<div id="bestTimeMain" class="best-time-main">--</div>
+<div id="bestTimeLabel" class="best-time-label">Choose a location</div>
+<div id="bestTimeReason" class="best-time-reason">
+WildShot will calculate a useful photography window from the available conditions.
+</div>
+</div>
+</div>
+
+<div class="card" id="cameraSettings">
+<h2>⚙️ Suggested Camera Settings</h2>
+
+<div class="settings-grid">
+
+<div class="setting-item">
+<div class="setting-label">Shutter Speed</div>
+<div id="settingShutter" class="setting-value">--</div>
+</div>
+
+<div class="setting-item">
+<div class="setting-label">Aperture</div>
+<div id="settingAperture" class="setting-value">--</div>
+</div>
+
+<div class="setting-item">
+<div class="setting-label">ISO</div>
+<div id="settingISO" class="setting-value">--</div>
+</div>
+
+<div class="setting-item">
+<div class="setting-label">Focus</div>
+<div id="settingFocus" class="setting-value">--</div>
+</div>
+
+<div class="setting-item">
+<div class="setting-label">Drive Mode</div>
+<div id="settingDrive" class="setting-value">--</div>
+</div>
+
+<div class="setting-item">
+<div class="setting-label">Lens</div>
+<div id="settingLens" class="setting-value">--</div>
+</div>
+
+</div>
+
+<div id="settingsNote" class="settings-note">
+Choose a wildlife subject and lens to receive a starting setup.
+</div>
+</div>
+
+<div class="card" id="photographyScore">
+<h2>📷 Photography Opportunity</h2>
+
+<div class="score-box">
+<div id="scoreNumber" class="score-number">--%</div>
+<div id="scoreLabel" class="score-label">Choose a location</div>
+</div>
+
+<div class="advice-box">
+<strong>📷 Photographer's advice</strong>
+<div id="photographyAdvice" style="margin-top:8px">
+Choose a location to receive photography advice.
+</div>
+</div>
+</div>
+
+<div class="card" id="records">
+<h2>🐦 Nearby Wildlife Records</h2>
+<div id="recordsStatus" class="map-note">
+Choose a location and wildlife type to search nearby records.
+</div>
+<div id="recordsList" class="records-list"></div>
+<div class="record-note">
+These are historical wildlife records. They indicate that wildlife has been recorded in the area; they do not guarantee an animal is present today.
+</div>
+</div>
+
+<div class="card" id="speciesIntelligence">
+<h2>🎯 Target Species Intelligence</h2>
+
+<div class="species-intel-grid">
+
+<div class="species-intel-item">
+<div class="species-intel-label">👀 What to look for</div>
+<div id="intelLook" class="species-intel-value">--</div>
+</div>
+
+<div class="species-intel-item">
+<div class="species-intel-label">📍 Where to look</div>
+<div id="intelWhere" class="species-intel-value">--</div>
+</div>
+
+<div class="species-intel-item">
+<div class="species-intel-label">🕐 Best time</div>
+<div id="intelTime" class="species-intel-value">--</div>
+</div>
+
+<div class="species-intel-item">
+<div class="species-intel-label">👣 Behaviour</div>
+<div id="intelBehaviour" class="species-intel-value">--</div>
+</div>
+
+<div class="species-intel-item">
+<div class="species-intel-label">📷 Photography approach</div>
+<div id="intelPhoto" class="species-intel-value">--</div>
+</div>
+
+<div class="species-intel-item">
+<div class="species-intel-label">⚠️ Be careful</div>
+<div id="intelCare" class="species-intel-value">--</div>
+</div>
+
+</div>
+
+<div class="species-intel-advice">
+<strong>🔭 Field approach</strong>
+<div id="intelField" style="margin-top:8px">
+Choose wildlife to see tailored field advice.
+</div>
+</div>
+</div>
+
+<div class="card" id="tripPlanner">
+<h2>🧭 Wildlife Trip Planner</h2>
+
+<div class="trip-plan">
+
+<div class="trip-plan-title">Your WildShot Plan</div>
+
+<div class="trip-plan-row">
+<span class="trip-plan-label">📍 Location</span><br>
+<strong id="planLocation">Choose a location</strong>
+</div>
+
+<div class="trip-plan-row">
+<span class="trip-plan-label">🐦 Target</span><br>
+<strong id="planTarget">Choose wildlife</strong>
+</div>
+
+<div class="trip-plan-row">
+<span class="trip-plan-label">🕐 Best time</span><br>
+<strong id="planTime">--</strong>
+</div>
+
+<div class="trip-plan-row">
+<span class="trip-plan-label">📷 Suggested setup</span><br>
+<strong id="planSettings">--</strong>
+</div>
+
+<div class="trip-plan-row">
+<span class="trip-plan-label">🌦️ Conditions</span><br>
+<strong id="planConditions">--</strong>
+</div>
+
+<div class="trip-plan-row">
+<span class="trip-plan-label">🐾 Wildlife records</span><br>
+<strong id="planRecords">--</strong>
+</div>
+
+<div class="trip-plan-recommendation">
+<strong>Recommendation</strong>
+<div id="planRecommendation" style="margin-top:8px">
+Choose a location to build your plan.
+</div>
+</div>
+
+</div>
+</div>
+
+<div class="card" id="shootLog">
+<h2>📓 Shoot Log</h2>
+
+<div class="log-form">
+
+<label for="logNotes">What happened on the shoot?</label>
+<input id="logNotes" type="text" placeholder="e.g. Two kingfishers seen at 06:42">
+
+<button onclick="saveShootLog()">💾 SAVE THIS SHOOT</button>
+
+</div>
+
+<div id="shootLogList" style="margin-top:15px"></div>
+
+<div class="small">
+Your shoot notes are saved on this device for now.
+</div>
+</div>
+
+<div class="card" id="alerts">
+<h2>🔔 Shoot Alerts & Conditions</h2>
+
+<div class="alert-box">
+<div id="alertTitle" class="alert-title">🟡 Checking conditions</div>
+<div id="alertMessage" class="alert-message">
+Choose a location to get a quick photography conditions summary.
+</div>
+</div>
+
+<div id="alertList" class="alert-list"></div>
+</div>
+
+<div class="card" id="hotspots">
+<h2>🔥 Wildlife Hotspot Activity</h2>
+
+<div class="hotspot-summary">
+<div id="hotspotNumber" class="hotspot-number">--</div>
+<div id="hotspotLevel" class="hotspot-level">Choose a location</div>
+<div id="hotspotHelp" class="hotspot-help">
+WildShot will assess the nearby records already loaded for your selected wildlife.
+</div>
+</div>
+</div>
+
+<div class="card" id="seasonalGuide">
+<h2>📅 Seasonal Wildlife Guide</h2>
+
+<div class="season-grid">
+
+<div class="season-item">
+<div class="season-label">📆 Best months</div>
+<div id="seasonMonths" class="season-value">--</div>
+</div>
+
+<div class="season-item">
+<div class="season-label">🐦 Activity</div>
+<div id="seasonActivity" class="season-value">--</div>
+</div>
+
+<div class="season-item">
+<div class="season-label">🌿 Habitat</div>
+<div id="seasonHabitat" class="season-value">--</div>
+</div>
+
+<div class="season-item">
+<div class="season-label">🕐 Best time</div>
+<div id="seasonTime" class="season-value">--</div>
+</div>
+
+</div>
+
+<div class="season-advice">
+<strong>📷 Seasonal photography tip</strong>
+<div id="seasonAdvice" style="margin-top:8px">
+Choose wildlife to see seasonal guidance.
+</div>
+</div>
+</div>
+
+<div class="card" id="savedLocations">
+<h2>⭐ Saved Wildlife Spots</h2>
+
+<div class="save-row">
+<input id="saveLocationName" type="text" placeholder="Name this location">
+<button onclick="saveCurrentLocation()">⭐ SAVE LOCATION</button>
+</div>
+
+<div id="savedList" style="margin-top:15px"></div>
+
+<div class="small">
+Saved spots stay on this device. Select a saved spot to move the map and refresh WildShot.
+</div>
+</div>
+
+<div class="card">
+<h2>🐦 Wildlife</h2>
+<label for="species">What do you want to photograph?</label>
+<select id="species">
+<option>Kingfisher</option><option>Fox</option><option>Deer</option>
+<option>Owls</option><option>Birds of Prey</option><option>Waterfowl</option>
+<option>Songbirds</option><option>Big Cats</option><option>Elephants</option>
+<option>Primates</option><option>Marine Wildlife</option><option>Insects</option>
+</select>
+
+<label for="camera">📷 Camera</label>
+<select id="camera">
+<option>Nikon</option><option>Canon</option><option>Sony</option>
+<option>Fujifilm</option><option>OM System</option><option>Other</option>
+</select>
+
+<label for="lens">🔭 Lens</label>
+<select id="lens">
+<option>600mm</option><option>500mm</option><option>400mm</option>
+<option>300mm</option><option>200mm</option><option>150-600mm</option>
+<option>100-400mm</option><option>70-200mm</option>
+</select>
+
+<label for="time">🕐 When are you going?</label>
+<select id="time">
+<option>Morning</option><option>Afternoon</option><option>Evening</option><option>All Day</option>
+</select>
+
+<button onclick="startAnalysis()">🔎 FIND WILDLIFE</button>
+</div>
+
+<div id="result" class="card result">
+<h2>WildShot is ready</h2>
+<div id="resultText"></div>
+</div>
+</div>
+
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+<script>
+let selectedLatitude = null;
+let selectedLongitude = null;
+
+let wildlifeMap = null;
+let locationMarker = null;
+
+function initialiseMap() {
+  if (wildlifeMap !== null) return;
+
+  wildlifeMap = L.map("map").setView([54.5, -3.5], 6);
+
+  L.tileLayer("https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png", {
+    maxZoom: 19,
+    attribution: "&copy; OpenStreetMap contributors"
+  }).addTo(wildlifeMap);
+
+  document.getElementById("mapStatus").textContent =
+    "Map ready. Choose your location or search for a place.";
+}
+
+function updateMap(lat, lon, label) {
+  initialiseMap();
+
+  wildlifeMap.setView([lat, lon], 12);
+
+  if (locationMarker !== null) {
+    wildlifeMap.removeLayer(locationMarker);
+  }
+
+  locationMarker = L.marker([lat, lon]).addTo(wildlifeMap);
+  locationMarker.bindPopup("<strong>" + label + "</strong>").openPopup();
+
+  document.getElementById("mapStatus").textContent =
+    "Map centred on " + label + ".";
+}
+
+function setLocation(lat, lon, label) {
+  selectedLatitude = Number(lat);
+  selectedLongitude = Number(lon);
+
+  document.getElementById("locationStatus").innerHTML =
+    "<strong>" + label + "</strong><br>" +
+    selectedLatitude.toFixed(5) + ", " +
+    selectedLongitude.toFixed(5);
+
+  updateMap(selectedLatitude, selectedLongitude, label);
+  loadWeather();
+  searchWildlifeRecords();
+}
+
+function useMyLocation() {
+  if (!navigator.geolocation) {
+    document.getElementById("locationStatus").textContent =
+      "Location services are not supported by this browser.";
+    return;
+  }
+  document.getElementById("locationStatus").textContent =
+    "Finding your location...";
+  navigator.geolocation.getCurrentPosition(
+    function(position) {
+      setLocation(position.coords.latitude, position.coords.longitude, "Your location");
+    },
+    function() {
+      document.getElementById("locationStatus").textContent =
+        "We couldn't get your location. You can search for a town or postcode instead.";
+    },
+    {enableHighAccuracy:true, timeout:10000, maximumAge:300000}
+  );
+}
+
+async function searchLocation() {
+  const value = document.getElementById("location").value.trim();
+  if (!value) {
+    document.getElementById("locationStatus").textContent =
+      "Please enter a town, postcode or coordinates.";
+    return;
+  }
+
+  const match = value.match(/^\s*(-?\d+(?:\.\d+)?)\s*[, ]\s*(-?\d+(?:\.\d+)?)\s*$/);
+  if (match) {
+    const lat = Number(match[1]);
+    const lon = Number(match[2]);
+    if (lat >= -90 && lat <= 90 && lon >= -180 && lon <= 180) {
+      setLocation(lat, lon, "Selected coordinates");
+      return;
+    }
+  }
+
+  document.getElementById("locationStatus").textContent =
+    "Searching for " + value + "...";
+
+  try {
+    const url = "https://nominatim.openstreetmap.org/search?" +
+      new URLSearchParams({q:value, format:"jsonv2", limit:"1"});
+    const response = await fetch(url);
+    if (!response.ok) throw new Error("Search failed");
+    const results = await response.json();
+
+    if (!results.length) {
+      document.getElementById("locationStatus").textContent =
+        "Location not found. Try a town or postcode.";
+      return;
+    }
+
+    setLocation(results[0].lat, results[0].lon, results[0].display_name);
+  } catch (error) {
+    document.getElementById("locationStatus").textContent =
+      "Location search is unavailable right now. Please try again.";
+  }
+}
+
+
+async function loadWeather() {
+
+  if (selectedLatitude === null || selectedLongitude === null) {
+    return;
+  }
+
+  const status = document.getElementById("weatherStatus");
+
+  status.textContent = "Loading weather...";
+
+  const url =
+    "https://api.open-meteo.com/v1/forecast?" +
+    new URLSearchParams({
+      latitude: selectedLatitude,
+      longitude: selectedLongitude,
+      current: "temperature_2m,wind_speed_10m,cloud_cover",
+      daily: "sunrise,sunset",
+      timezone: "auto"
+    });
+
+  try {
+
+    const response = await fetch(url);
+
+    if (!response.ok) {
+      throw new Error("Weather request failed");
+    }
+
+    const weather = await response.json();
+
+    document.getElementById("temperature").textContent =
+      weather.current.temperature_2m + " °C";
+
+    document.getElementById("wind").textContent =
+      weather.current.wind_speed_10m + " km/h";
+
+    document.getElementById("cloud").textContent =
+      weather.current.cloud_cover + "%";
+
+    const sunrise = new Date(weather.daily.sunrise[0]);
+    const sunset = new Date(weather.daily.sunset[0]);
+
+    document.getElementById("sunrise").textContent =
+      sunrise.toLocaleTimeString([], {
+        hour: "2-digit",
+        minute: "2-digit"
+      });
+
+    document.getElementById("sunset").textContent =
+      sunset.toLocaleTimeString([], {
+        hour: "2-digit",
+        minute: "2-digit"
+      });
+
+    status.textContent =
+      "Weather updated for your selected location.";
+
+    updatePhotographyScore();
+    updateBestTime();
+    updateShootAlerts();
+    setTimeout(updateTripPlan, 100);
+
+  } catch (error) {
+
+    status.textContent =
+      "Weather could not be loaded right now. Please try again.";
+
+    console.error(error);
+  }
+}
+
+
+const speciesSearchData = {
+  "Kingfisher": {type:"species", value:"Alcedo atthis"},
+  "Fox": {type:"species", value:"Vulpes vulpes"},
+  "Deer": {type:"family", value:"Cervidae"},
+  "Owls": {type:"order", value:"Strigiformes"},
+  "Birds of Prey": {type:"class", value:"Aves"},
+  "Waterfowl": {type:"family", value:"Anatidae"},
+  "Songbirds": {type:"order", value:"Passeriformes"},
+  "Big Cats": {type:"family", value:"Felidae"},
+  "Elephants": {type:"family", value:"Elephantidae"},
+  "Primates": {type:"order", value:"Primates"},
+  "Marine Wildlife": {type:"class", value:"Mammalia"},
+  "Insects": {type:"class", value:"Insecta"}
+};
+
+let wildlifeRecordMarkers = [];
+
+function calculateDistance(lat1, lon1, lat2, lon2) {
+  const earthRadius = 6371;
+  const dLat = (lat2 - lat1) * Math.PI / 180;
+  const dLon = (lon2 - lon1) * Math.PI / 180;
+
+  const a =
+    Math.sin(dLat / 2) * Math.sin(dLat / 2) +
+    Math.cos(lat1 * Math.PI / 180) *
+    Math.cos(lat2 * Math.PI / 180) *
+    Math.sin(dLon / 2) * Math.sin(dLon / 2);
+
+  return earthRadius * 2 *
+    Math.atan2(Math.sqrt(a), Math.sqrt(1 - a));
+}
+
+
+
+
+function updateBestTime() {
+
+  if (selectedLatitude === null || selectedLongitude === null) {
+    return;
+  }
+
+  const sunriseText =
+    document.getElementById("sunrise").textContent;
+
+  const sunsetText =
+    document.getElementById("sunset").textContent;
+
+  const wind =
+    parseFloat(document.getElementById("wind").textContent);
+
+  const cloud =
+    parseFloat(document.getElementById("cloud").textContent);
+
+  if (
+    !sunriseText ||
+    sunriseText === "--" ||
+    !sunsetText ||
+    sunsetText === "--"
+  ) {
+    return;
+  }
+
+  const sunrise = new Date("1970-01-01T" + sunriseText);
+  const sunset = new Date("1970-01-01T" + sunsetText);
+
+  if (Number.isNaN(sunrise.getTime()) || Number.isNaN(sunset.getTime())) {
+    return;
+  }
+
+  /*
+    Use a simple photography window around sunrise.
+    This is a starting recommendation, not a guarantee of wildlife activity.
+  */
+  const bestStart = new Date(sunrise.getTime() - 30 * 60 * 1000);
+  const bestEnd = new Date(sunrise.getTime() + 2 * 60 * 60 * 1000);
+
+  function formatTime(date) {
+    return date.toLocaleTimeString([], {
+      hour: "2-digit",
+      minute: "2-digit"
+    });
+  }
+
+  let quality = "Good opportunity";
+
+  if (wind <= 10 && cloud >= 10 && cloud <= 80) {
+    quality = "Excellent opportunity";
+  } else if (wind > 20) {
+    quality = "Wind may make conditions difficult";
+  } else if (cloud > 90) {
+    quality = "Very cloudy conditions";
+  }
+
+  let reason =
+    "The suggested window is based on the available sunrise and weather information.";
+
+  if (wind <= 10) {
+    reason +=
+      " Light wind should be helpful for steady long-lens photography.";
+  } else if (wind <= 20) {
+    reason +=
+      " Moderate wind is worth allowing for when using a long lens.";
+  } else {
+    reason +=
+      " Strong wind may make small-subject and long-lens photography harder.";
+  }
+
+  reason +=
+    " Wildlife activity is not guaranteed, so use this as a planning guide.";
+
+  document.getElementById("bestTimeMain").textContent =
+    formatTime(bestStart) + " – " + formatTime(bestEnd);
+
+  document.getElementById("bestTimeLabel").textContent =
+    quality;
+
+  document.getElementById("bestTimeReason").textContent =
+    reason;
+}
+
+function updateCameraSettings() {
+
+  const species = document.getElementById("species").value;
+  const lens = document.getElementById("lens").value;
+  const time = document.getElementById("time").value;
+
+  let settings = {
+    shutter: "1/1000s",
+    aperture: "f/6.3",
+    iso: "Auto ISO",
+    focus: "Continuous AF",
+    drive: "High-speed burst",
+    note: "A flexible starting setup for wildlife photography."
+  };
+
+  /* Subject-specific starting recommendations. */
+  if (species === "Kingfisher") {
+    settings.shutter = "1/1600s";
+    settings.aperture = "f/6.3";
+    settings.focus = "Continuous AF";
+    settings.drive = "High-speed burst";
+    settings.note =
+      "Fast shutter speed is recommended for small, fast-moving birds. " +
+      "Adjust ISO as needed to maintain the shutter speed.";
+  } else if (species === "Birds of Prey") {
+    settings.shutter = "1/2000s";
+    settings.aperture = "f/6.3";
+    settings.focus = "Continuous AF";
+    settings.drive = "High-speed burst";
+    settings.note =
+      "Use a fast shutter speed for flight and continuous autofocus " +
+      "to help track moving birds.";
+  } else if (species === "Owls") {
+    settings.shutter = "1/500s";
+    settings.aperture = "f/5.6";
+    settings.focus = "Continuous AF";
+    settings.drive = "Continuous";
+    settings.note =
+      "Lower light may require a wider aperture and higher ISO. " +
+      "Increase shutter speed if the owl is moving.";
+  } else if (species === "Deer") {
+    settings.shutter = "1/1000s";
+    settings.aperture = "f/5.6";
+    settings.focus = "Continuous AF";
+    settings.drive = "Continuous";
+    settings.note =
+      "A moderately fast shutter speed helps with movement while " +
+      "keeping the background soft.";
+  } else if (species === "Fox") {
+    settings.shutter = "1/1000s";
+    settings.aperture = "f/5.6";
+    settings.focus = "Continuous AF";
+    settings.drive = "Continuous";
+    settings.note =
+      "A fast enough shutter speed helps freeze movement while " +
+      "retaining flexibility in changing light.";
+  } else if (species === "Insects") {
+    settings.shutter = "1/1000s";
+    settings.aperture = "f/8";
+    settings.focus = "Continuous AF";
+    settings.drive = "Continuous";
+    settings.note =
+      "A little more depth of field can help with small subjects. " +
+      "Use faster shutter speeds for active insects.";
+  } else if (species === "Marine Wildlife") {
+    settings.shutter = "1/1600s";
+    settings.aperture = "f/6.3";
+    settings.focus = "Continuous AF";
+    settings.drive = "High-speed burst";
+    settings.note =
+      "Fast shutter speed helps freeze surface movement and action.";
+  }
+
+  /* Lens-specific aperture guidance. */
+  if (lens === "600mm" || lens === "500mm") {
+    settings.note +=
+      " Your long lens is well suited to keeping a comfortable distance.";
+  }
+
+  if (time === "Morning" || time === "Evening") {
+    settings.iso = "Auto ISO";
+    settings.note +=
+      " In lower light, allow ISO to rise rather than letting shutter speed fall too far.";
+  }
+
+  document.getElementById("settingShutter").textContent =
+    settings.shutter;
+
+  document.getElementById("settingAperture").textContent =
+    settings.aperture;
+
+  document.getElementById("settingISO").textContent =
+    settings.iso;
+
+  document.getElementById("settingFocus").textContent =
+    settings.focus;
+
+  document.getElementById("settingDrive").textContent =
+    settings.drive;
+
+  document.getElementById("settingLens").textContent =
+    lens;
+
+  document.getElementById("settingsNote").textContent =
+    settings.note;
+}
+
+function updatePhotographyScore() {
+
+  if (selectedLatitude === null || selectedLongitude === null) {
+    return;
+  }
+
+  const species = document.getElementById("species").value;
+  const time = document.getElementById("time").value;
+
+  const temperatureText =
+    document.getElementById("temperature").textContent;
+
+  const windText =
+    document.getElementById("wind").textContent;
+
+  const cloudText =
+    document.getElementById("cloud").textContent;
+
+  const temperature =
+    parseFloat(temperatureText);
+
+  const wind =
+    parseFloat(windText);
+
+  const cloud =
+    parseFloat(cloudText);
+
+  /* Wait until weather data is available. */
+  if (
+    Number.isNaN(temperature) ||
+    Number.isNaN(wind) ||
+    Number.isNaN(cloud)
+  ) {
+    return;
+  }
+
+  let score = 100;
+
+  /* Wind: lower wind is generally better for long-lens work. */
+  if (wind > 30) {
+    score -= 30;
+  } else if (wind > 20) {
+    score -= 20;
+  } else if (wind > 10) {
+    score -= 10;
+  }
+
+  /* Very heavy cloud can reduce available light. */
+  if (cloud > 90) {
+    score -= 10;
+  } else if (cloud < 10) {
+    score -= 5;
+  }
+
+  /* Morning/evening bonus for potentially useful light and activity. */
+  if (time === "Morning" || time === "Evening") {
+    score += 5;
+  }
+
+  score = Math.max(0, Math.min(100, score));
+
+  let label = "";
+
+  if (score >= 90) {
+    label = "Outstanding conditions";
+  } else if (score >= 80) {
+    label = "Excellent opportunity";
+  } else if (score >= 70) {
+    label = "Very good opportunity";
+  } else if (score >= 55) {
+    label = "Good opportunity";
+  } else if (score >= 40) {
+    label = "Fair conditions";
+  } else {
+    label = "Difficult conditions";
+  }
+
+  document.getElementById("scoreNumber").textContent =
+    score + "%";
+
+  document.getElementById("scoreLabel").textContent =
+    label;
+
+  let advice =
+    "Conditions for photographing " +
+    species +
+    " are currently rated " +
+    score +
+    "%.";
+
+  if (wind <= 10) {
+    advice +=
+      " Light winds should be helpful for steady long-lens photography.";
+  } else if (wind <= 20) {
+    advice +=
+      " Moderate wind may require extra care with long lenses and small subjects.";
+  } else {
+    advice +=
+      " Strong wind may make long-lens work and small-subject photography more difficult.";
+  }
+
+  if (time === "Morning" || time === "Evening") {
+    advice +=
+      " Your selected time may also provide useful softer light.";
+  }
+
+  document.getElementById("photographyAdvice").textContent =
+    advice;
+}
+
+async function searchWildlifeRecords() {
+
+  if (selectedLatitude === null || selectedLongitude === null) {
+    return;
+  }
+
+  const species = document.getElementById("species").value;
+  const search = speciesSearchData[species];
+
+  const status = document.getElementById("recordsStatus");
+  const list = document.getElementById("recordsList");
+
+  status.textContent = "Searching nearby wildlife records...";
+  list.innerHTML = "";
+
+  const params = new URLSearchParams();
+
+  params.set("has_coordinate", "true");
+  params.set(
+    "geoDistance",
+    selectedLatitude + "," + selectedLongitude + ",50km"
+  );
+  params.set("limit", "100");
+
+  if (search.type === "species") {
+    params.set("scientificName", search.value);
+  } else if (search.type === "class") {
+    params.set("class", search.value);
+  } else if (search.type === "order") {
+    params.set("order", search.value);
+  } else if (search.type === "family") {
+    params.set("family", search.value);
+  }
+
+  try {
+
+    const response = await fetch(
+      "https://api.gbif.org/v1/occurrence/search?" +
+      params.toString()
+    );
+
+    if (!response.ok) {
+      throw new Error("GBIF request failed");
+    }
+
+    const result = await response.json();
+
+    const records = (result.results || [])
+      .filter(record =>
+        record.decimalLatitude !== undefined &&
+        record.decimalLongitude !== undefined
+      )
+      .map(record => {
+
+        record.distance = calculateDistance(
+          selectedLatitude,
+          selectedLongitude,
+          record.decimalLatitude,
+          record.decimalLongitude
+        );
+
+        return record;
+      })
+      .sort((a,b) => a.distance - b.distance)
+      .slice(0, 10);
+
+    wildlifeRecordMarkers.forEach(marker => {
+      wildlifeMap.removeLayer(marker);
+    });
+
+    wildlifeRecordMarkers = [];
+
+    if (!records.length) {
+      status.textContent =
+        "No suitable wildlife records were found within 50 km.";
+      updateHotspotSummary();
+      return;
+    }
+
+    records.forEach(record => {
+
+      const commonName = species;
+
+      const scientificName =
+        record.scientificName || "";
+
+      const date =
+        record.eventDate ||
+        record.verbatimEventDate ||
+        "Date unavailable";
+
+      const place =
+        record.locality ||
+        record.county ||
+        record.stateProvince ||
+        record.country ||
+        "Location not specified";
+
+      const marker = L.circleMarker(
+        [record.decimalLatitude, record.decimalLongitude],
+        {
+          radius:8,
+          color:"#ffffff",
+          weight:2,
+          fillColor:"#6fa35c",
+          fillOpacity:0.9
+        }
+      ).addTo(wildlifeMap);
+
+      marker.bindPopup(
+        "<strong>" + commonName + "</strong><br>" +
+        "<i>" + scientificName + "</i><br><br>" +
+        "📅 " + date + "<br>" +
+        "📏 " + record.distance.toFixed(1) + " km away<br>" +
+        "📍 " + place
+      );
+
+      wildlifeRecordMarkers.push(marker);
+
+      const card = document.createElement("div");
+      card.className = "record";
+
+      card.innerHTML =
+        '<div class="record-title">🐦 ' +
+        commonName +
+        '</div>' +
+        '<div class="record-info">' +
+        (scientificName ? "<i>" + scientificName + "</i><br>" : "") +
+        "📅 Recorded: " + date + "<br>" +
+        "📏 " + record.distance.toFixed(1) + " km away<br>" +
+        "📍 " + place +
+        "</div>";
+
+      card.onclick = function() {
+        wildlifeMap.setView(
+          [record.decimalLatitude, record.decimalLongitude],
+          14
+        );
+        marker.openPopup();
+      };
+
+      list.appendChild(card);
+    });
+
+    status.textContent =
+      records.length +
+      " nearby record" +
+      (records.length === 1 ? "" : "s") +
+      " found within 50 km.";
+
+    updateHotspotSummary();
+
+  } catch (error) {
+
+    status.textContent =
+      "Wildlife records could not be loaded right now. Please try again.";
+    updateHotspotSummary();
+
+    console.error(error);
+  }
+}
+
+
+
+
+const seasonalWildlifeData = {
+  "Kingfisher": {
+    months: "Year-round",
+    activity: "Often easier to spot around calm water",
+    habitat: "Rivers, streams, lakes and wetlands",
+    time: "Early morning and evening",
+    advice: "Look for sheltered water and perches close to the bank. Keep your distance and avoid disturbing feeding birds."
+  },
+  "Fox": {
+    months: "Year-round",
+    activity: "Dawn and dusk can be productive",
+    habitat: "Fields, woodland edges and urban fringes",
+    time: "Dawn and dusk",
+    advice: "Use quiet observation and a long lens. Avoid approaching or cornering the animal."
+  },
+  "Deer": {
+    months: "Year-round; seasonal behaviour varies",
+    activity: "Activity can increase around dawn and dusk",
+    habitat: "Woodland edges, heath and open grassland",
+    time: "Dawn and dusk",
+    advice: "Keep well back and use natural cover. Never put yourself between deer and an escape route."
+  },
+  "Owls": {
+    months: "Year-round",
+    activity: "Most active around low light",
+    habitat: "Woodland edges, farmland and open countryside",
+    time: "Dusk and dawn",
+    advice: "Work quietly and avoid disturbing roosting birds. Low light makes stable technique and appropriate ISO important."
+  },
+  "Birds of Prey": {
+    months: "Year-round",
+    activity: "Watch for soaring and hunting activity",
+    habitat: "Open countryside, woodland edges and uplands",
+    time: "Morning and late afternoon",
+    advice: "Keep shutter speed high for flight and leave plenty of space around the bird for flight compositions."
+  },
+  "Waterfowl": {
+    months: "Year-round; numbers can vary seasonally",
+    activity: "Often active around feeding and resting areas",
+    habitat: "Lakes, reservoirs, rivers and wetlands",
+    time: "Morning and evening",
+    advice: "Look for clean backgrounds and reflections. Stay on established paths where possible."
+  },
+  "Songbirds": {
+    months: "Year-round; spring and summer can be especially active",
+    activity: "Feeding and territorial activity can be useful",
+    habitat: "Hedgerows, woodland edges, gardens and scrub",
+    time: "Early morning",
+    advice: "Arrive early and find a quiet position near a natural perch or feeding area."
+  },
+  "Big Cats": {
+    months: "Species-dependent",
+    activity: "Highly species and location dependent",
+    habitat: "Species-dependent",
+    time: "Species-dependent",
+    advice: "Use professional wildlife guidance and maintain a safe distance. Never approach wild big cats."
+  },
+  "Elephants": {
+    months: "Year-round; local conditions vary",
+    activity: "Activity varies with temperature and water availability",
+    habitat: "Savanna, woodland and wetland areas",
+    time: "Morning and late afternoon",
+    advice: "Use a long lens and give elephants plenty of space. Never block their route or separate individuals."
+  },
+  "Primates": {
+    months: "Year-round",
+    activity: "Often active around feeding and social periods",
+    habitat: "Forest, woodland and forest edges",
+    time: "Morning",
+    advice: "Watch for movement through vegetation and keep a respectful distance. Avoid baiting or feeding wildlife."
+  },
+  "Marine Wildlife": {
+    months: "Species-dependent",
+    activity: "Varies with tides, weather and species",
+    habitat: "Coasts, estuaries and offshore waters",
+    time: "Often best around favourable light and sea conditions",
+    advice: "Check sea conditions before heading out and use a fast shutter speed for surface action."
+  },
+  "Insects": {
+    months: "Spring to early autumn in temperate areas",
+    activity: "Usually increases with warmth and calm conditions",
+    habitat: "Meadows, gardens, wetlands and woodland edges",
+    time: "Early morning",
+    advice: "Cooler early-morning conditions can make insects easier to approach. Look for calm air and clean backgrounds."
+  }
+};
+
+
+
+
+function getShootLogs() {
+  try {
+    return JSON.parse(localStorage.getItem("wildshotShootLogs") || "[]");
+  } catch (error) {
+    return [];
+  }
+}
+
+function saveShootLogs(logs) {
+  localStorage.setItem(
+    "wildshotShootLogs",
+    JSON.stringify(logs)
+  );
+}
+
+function saveShootLog() {
+
+  if (selectedLatitude === null || selectedLongitude === null) {
+    alert("Choose a location before saving the shoot.");
+    return;
+  }
+
+  const notes =
+    document.getElementById("logNotes").value.trim();
+
+  const species =
+    document.getElementById("species").value;
+
+  const camera =
+    document.getElementById("camera").value;
+
+  const lens =
+    document.getElementById("lens").value;
+
+  const time =
+    document.getElementById("time").value;
+
+  const score =
+    document.getElementById("scoreNumber").textContent;
+
+  const location =
+    document.getElementById("locationStatus").textContent
+      .split("\n")[0] ||
+    selectedLatitude.toFixed(5) +
+    ", " +
+    selectedLongitude.toFixed(5);
+
+  const logs = getShootLogs();
+
+  logs.unshift({
+    date: new Date().toISOString(),
+    location: location,
+    latitude: selectedLatitude,
+    longitude: selectedLongitude,
+    species: species,
+    camera: camera,
+    lens: lens,
+    time: time,
+    score: score,
+    notes: notes || "No notes added."
+  });
+
+  saveShootLogs(logs);
+
+  document.getElementById("logNotes").value = "";
+
+  renderShootLogs();
+}
+
+function deleteShootLog(index) {
+
+  const logs = getShootLogs();
+
+  logs.splice(index, 1);
+
+  saveShootLogs(logs);
+
+  renderShootLogs();
+}
+
+function renderShootLogs() {
+
+  const list =
+    document.getElementById("shootLogList");
+
+  const logs =
+    getShootLogs();
+
+  list.innerHTML = "";
+
+  if (!logs.length) {
+    list.innerHTML =
+      '<div class="small">No shoots saved yet.</div>';
+    return;
+  }
+
+  logs.forEach(function(log, index) {
+
+    const item =
+      document.createElement("div");
+
+    item.className =
+      "log-entry";
+
+    const date =
+      new Date(log.date).toLocaleString([], {
+        dateStyle: "medium",
+        timeStyle: "short"
+      });
+
+    item.innerHTML =
+      '<div class="log-title">📷 ' +
+      log.species +
+      '</div>' +
+
+      '<div class="log-info">' +
+      "📅 " + date + "<br>" +
+      "📍 " + log.location + "<br>" +
+      "🔭 " + log.lens + " · " +
+      log.camera + "<br>" +
+      "🕐 " + log.time + " · Score: " +
+      log.score +
+      "</div>" +
+
+      '<div class="log-notes">' +
+      "📝 " + log.notes +
+      "</div>" +
+
+      '<button class="log-remove" onclick="deleteShootLog(' +
+      index +
+      ')">Remove</button>';
+
+    list.appendChild(item);
+  });
+}
+
+function updateShootAlerts() {
+
+  if (selectedLatitude === null || selectedLongitude === null) {
+    return;
+  }
+
+  const temperature =
+    parseFloat(document.getElementById("temperature").textContent);
+
+  const wind =
+    parseFloat(document.getElementById("wind").textContent);
+
+  const cloud =
+    parseFloat(document.getElementById("cloud").textContent);
+
+  const score =
+    parseInt(document.getElementById("scoreNumber").textContent);
+
+  if (
+    Number.isNaN(temperature) ||
+    Number.isNaN(wind) ||
+    Number.isNaN(cloud)
+  ) {
+    return;
+  }
+
+  const title =
+    document.getElementById("alertTitle");
+
+  const message =
+    document.getElementById("alertMessage");
+
+  const list =
+    document.getElementById("alertList");
+
+  const alerts = [];
+
+  if (wind >= 30) {
+    alerts.push(
+      "💨 Strong wind: long-lens work may be more difficult. Consider shelter or a steadier support."
+    );
+  } else if (wind >= 20) {
+    alerts.push(
+      "💨 Moderate wind: take extra care with a long lens and small subjects."
+    );
+  } else {
+    alerts.push(
+      "💨 Wind looks manageable for most long-lens wildlife photography."
+    );
+  }
+
+  if (cloud >= 90) {
+    alerts.push(
+      "☁️ Very cloudy: expect lower and more even light. Watch your shutter speed."
+    );
+  } else if (cloud <= 15) {
+    alerts.push(
+      "☀️ Mostly clear: bright light is available, but harsh midday contrast may be stronger."
+    );
+  } else {
+    alerts.push(
+      "☁️ Mixed cloud: potentially useful light with some variation through the day."
+    );
+  }
+
+  if (score >= 80) {
+    title.textContent = "🟢 SHOOT LOOKS GOOD";
+    message.textContent =
+      "The current conditions look favourable for wildlife photography. " +
+      "Use the best-time window and suggested camera setup as your starting point.";
+  } else if (score >= 55) {
+    title.textContent = "🟡 CONDITIONS ARE OK";
+    message.textContent =
+      "There is still a reasonable photography opportunity, but be ready to adapt your position or settings.";
+  } else {
+    title.textContent = "🟠 CHALLENGING CONDITIONS";
+    message.textContent =
+      "WildShot is flagging conditions that may make photography harder. " +
+      "You can still shoot, but plan for changing conditions.";
+  }
+
+  list.innerHTML = "";
+
+  alerts.forEach(function(alertText) {
+    const item = document.createElement("div");
+    item.className = "alert-item";
+    item.textContent = alertText;
+    list.appendChild(item);
+  });
+}
+
+function updateHotspotSummary() {
+
+  const status =
+    document.getElementById("recordsStatus").textContent;
+
+  const match =
+    status.match(/(\d+)\s+nearby record/);
+
+  const count =
+    match ? Number(match[1]) : 0;
+
+  let level = "No records found";
+  let symbol = "—";
+  let help =
+    "No nearby records are currently available for this search. " +
+    "That does not mean wildlife is absent.";
+
+  if (count >= 10) {
+    level = "High activity";
+    symbol = "🔥";
+    help =
+      "A relatively high number of records was found nearby. " +
+      "Use the individual map markers to decide where to concentrate your search.";
+  } else if (count >= 5) {
+    level = "Good activity";
+    symbol = "🟠";
+    help =
+      "Several nearby records were found. " +
+      "Check the map markers and your trip plan for the most useful area.";
+  } else if (count >= 1) {
+    level = "Some activity";
+    symbol = "🟢";
+    help =
+      "At least one nearby record was found. " +
+      "Treat the record locations as clues rather than guaranteed sightings.";
+  }
+
+  document.getElementById("hotspotNumber").textContent =
+    count > 0 ? symbol + " " + count : symbol;
+
+  document.getElementById("hotspotLevel").textContent =
+    level;
+
+  document.getElementById("hotspotHelp").textContent =
+    help;
+}
+
+function updateSeasonalGuide() {
+
+  const species = document.getElementById("species").value;
+  const data = seasonalWildlifeData[species];
+
+  if (!data) return;
+
+  document.getElementById("seasonMonths").textContent = data.months;
+  document.getElementById("seasonActivity").textContent = data.activity;
+  document.getElementById("seasonHabitat").textContent = data.habitat;
+  document.getElementById("seasonTime").textContent = data.time;
+  document.getElementById("seasonAdvice").textContent = data.advice;
+}
+
+
+const speciesIntelligenceData = {
+  "Kingfisher": {
+    look: "A flash of blue and orange, often followed by a quick low flight over water.",
+    where: "Quiet rivers, streams, canals, lakes and wetland edges with fishing perches.",
+    time: "Early morning and evening are useful starting points.",
+    behaviour: "Watch for repeated use of a favourite perch, sudden dives and low flights.",
+    photo: "Use a long lens, fast shutter speed and continuous autofocus. Pre-focus near a regular perch.",
+    care: "Keep well back from the water's edge and never disturb a feeding bird or its nest.",
+    field: "Find a quiet position with a clear view of likely perches. Patience is often more valuable than moving around."
+  },
+  "Fox": {
+    look: "Look for movement along field edges, hedgerows, woodland margins and quiet paths.",
+    where: "Field margins, woodland edges, scrub and urban green spaces.",
+    time: "Dawn and dusk are useful periods to watch.",
+    behaviour: "Watch for scenting, hunting, pausing and repeated routes.",
+    photo: "Use a long lens, continuous autofocus and a fast enough shutter speed for movement.",
+    care: "Never approach, corner, feed or deliberately attract a wild fox.",
+    field: "Use cover and stay still. Let the animal decide how close it is comfortable coming."
+  },
+  "Deer": {
+    look: "Scan woodland edges, open grassland and tracks for movement, ears and antlers.",
+    where: "Woodland edges, heath, grassland and quiet countryside.",
+    time: "Dawn and dusk are strong starting points.",
+    behaviour: "Watch for feeding, alert posture, movement between cover and seasonal rutting behaviour.",
+    photo: "A long lens and continuous autofocus are useful. Leave space around the animal for natural compositions.",
+    care: "Keep a safe distance and never position yourself between deer and an escape route.",
+    field: "Use the wind and natural cover to your advantage. Avoid sudden movement."
+  },
+  "Owls": {
+    look: "Watch quiet woodland edges, old buildings, farmland and open areas around dusk.",
+    where: "Woodland edges, farmland, rough grassland and suitable roosting habitat.",
+    time: "Dusk and dawn.",
+    behaviour: "Listen as well as watch; flight can be brief and quiet.",
+    photo: "Low light makes a stable position, wide aperture and appropriate ISO particularly useful.",
+    care: "Do not disturb roosts or repeatedly approach an owl for a photograph.",
+    field: "Find a quiet observation point before activity begins and keep disturbance to a minimum."
+  },
+  "Birds of Prey": {
+    look: "Scan open skies, ridgelines, thermals, woodland edges and likely hunting areas.",
+    where: "Open countryside, uplands, farmland and woodland edges.",
+    time: "Morning and late afternoon can provide useful light and activity.",
+    behaviour: "Watch for soaring, hovering, hunting passes and repeated flight paths.",
+    photo: "Use a fast shutter speed, continuous AF and high-speed burst for flight.",
+    care: "Give nests, roosts and hunting birds plenty of space.",
+    field: "Position yourself with a clear sky or clean background and leave room in the frame for flight."
+  },
+  "Waterfowl": {
+    look: "Check open water, reedbeds, muddy margins and sheltered bays.",
+    where: "Lakes, reservoirs, rivers, estuaries and wetlands.",
+    time: "Morning and evening can offer useful light and reflections.",
+    behaviour: "Watch feeding, preening, take-offs and group movement.",
+    photo: "Get low where safe and use a fast shutter for take-offs. Watch backgrounds carefully.",
+    care: "Stay on paths and avoid flushing birds from resting or feeding areas.",
+    field: "Look for a clean background and position yourself where the light is favourable."
+  },
+  "Songbirds": {
+    look: "Hedgerows, scrub and woodland edges can reveal repeated perches and feeding activity.",
+    where: "Hedgerows, gardens, woodland edges and scrub.",
+    time: "Early morning is a useful starting point.",
+    behaviour: "Watch for repeated perches, feeding flights and territorial activity.",
+    photo: "Use a fast shutter, continuous AF and a long lens; pre-focus on favoured perches.",
+    care: "Avoid disturbing nests and never use baiting if it could put birds at risk.",
+    field: "Find a natural perch with a clean background and wait rather than chasing birds."
+  },
+  "Insects": {
+    look: "Check flowers, grasses, ponds, hedgerows and sunny sheltered spots.",
+    where: "Meadows, gardens, wetlands and woodland edges.",
+    time: "Early morning can be particularly useful when insects are less active.",
+    behaviour: "Watch feeding, basking, mating and repeated use of flowers or stems.",
+    photo: "A little more depth of field can help. Use a steady position and watch your background.",
+    care: "Avoid damaging vegetation or handling wildlife unnecessarily.",
+    field: "Move slowly and watch the light on the subject before changing position."
+  },
+  "Marine Wildlife": {
+    look: "Scan the shoreline, sea surface, rocks and feeding areas.",
+    where: "Coasts, estuaries and offshore waters.",
+    time: "Choose a period with favourable light and safe sea conditions.",
+    behaviour: "Watch for surfacing, feeding, travelling and repeated routes.",
+    photo: "Use a fast shutter speed and continuous AF for surface action. Keep a safe distance.",
+    care: "Check tides and sea conditions and never put yourself in a dangerous position for a photograph.",
+    field: "Safety comes first. Choose a stable viewpoint and let the wildlife come into your field of view."
+  },
+  "Big Cats": {
+    look: "Species and location dependent; use local expert guidance.",
+    where: "Species and location dependent.",
+    time: "Species and location dependent.",
+    behaviour: "Learn the target species' behaviour before attempting photography.",
+    photo: "Use a long lens and maintain a safe working distance.",
+    care: "Never approach or attempt to attract a wild big cat.",
+    field: "Use qualified local guides and follow site-specific safety rules."
+  },
+  "Elephants": {
+    look: "Look for herds, tracks, feeding areas and routes to water.",
+    where: "Savanna, woodland and wetland habitats.",
+    time: "Morning and late afternoon can provide useful light.",
+    behaviour: "Watch group movement, feeding, bathing and routes between resources.",
+    photo: "A long lens helps maintain distance. Leave space around the animal in wider compositions.",
+    care: "Give elephants substantial space and never block their route or separate individuals.",
+    field: "Use a vehicle or approved viewing position where appropriate and follow local guidance."
+  },
+  "Primates": {
+    look: "Watch canopy edges, feeding trees and forest clearings.",
+    where: "Forest, woodland and forest edges.",
+    time: "Morning is often a useful starting point.",
+    behaviour: "Look for feeding, social interactions and movement through vegetation.",
+    photo: "Use continuous AF and watch the background; vegetation can make autofocus difficult.",
+    care: "Keep a respectful distance and never feed or bait wild primates.",
+    field: "Pause frequently and scan rather than constantly moving. Look for movement in the canopy."
+  }
+};
+
+function updateSpeciesIntelligence() {
+
+  const species =
+    document.getElementById("species").value;
+
+  const data =
+    speciesIntelligenceData[species];
+
+  if (!data) return;
+
+  document.getElementById("intelLook").textContent = data.look;
+  document.getElementById("intelWhere").textContent = data.where;
+  document.getElementById("intelTime").textContent = data.time;
+  document.getElementById("intelBehaviour").textContent = data.behaviour;
+  document.getElementById("intelPhoto").textContent = data.photo;
+  document.getElementById("intelCare").textContent = data.care;
+  document.getElementById("intelField").textContent = data.field;
+}
+
+function updateTripPlan() {
+
+  if (selectedLatitude === null || selectedLongitude === null) {
+    return;
+  }
+
+  const species =
+    document.getElementById("species").value;
+
+  const time =
+    document.getElementById("time").value;
+
+  const wind =
+    parseFloat(document.getElementById("wind").textContent);
+
+  const cloud =
+    parseFloat(document.getElementById("cloud").textContent);
+
+  const score =
+    parseInt(
+      document.getElementById("scoreNumber").textContent
+    );
+
+  const bestTime =
+    document.getElementById("bestTimeMain").textContent;
+
+  const shutter =
+    document.getElementById("settingShutter").textContent;
+
+  const aperture =
+    document.getElementById("settingAperture").textContent;
+
+  const iso =
+    document.getElementById("settingISO").textContent;
+
+  const focus =
+    document.getElementById("settingFocus").textContent;
+
+  const drive =
+    document.getElementById("settingDrive").textContent;
+
+  const recordsText =
+    document.getElementById("recordsStatus").textContent;
+
+  const locationText =
+    document.getElementById("locationStatus").textContent;
+
+  document.getElementById("planLocation").textContent =
+    locationText.split("\n")[0] ||
+    selectedLatitude.toFixed(4) +
+    ", " +
+    selectedLongitude.toFixed(4);
+
+  document.getElementById("planTarget").textContent =
+    species;
+
+  document.getElementById("planTime").textContent =
+    bestTime !== "--"
+      ? bestTime
+      : time;
+
+  document.getElementById("planSettings").textContent =
+    shutter +
+    " · " +
+    aperture +
+    " · " +
+    iso;
+
+  let conditionText = "Weather information available.";
+
+  if (!Number.isNaN(wind) && !Number.isNaN(cloud)) {
+    conditionText =
+      wind.toFixed(0) +
+      " km/h wind · " +
+      cloud.toFixed(0) +
+      "% cloud";
+  }
+
+  document.getElementById("planConditions").textContent =
+    conditionText;
+
+  document.getElementById("planRecords").textContent =
+    recordsText;
+
+  let recommendation =
+    "Use the plan as a starting point and adapt to what you find in the field.";
+
+  if (!Number.isNaN(score)) {
+
+    if (score >= 80) {
+      recommendation =
+        "This looks like a strong opportunity. " +
+        "Arrive in good time, keep your setup ready and " +
+        "use the suggested window as your main photography period.";
+    } else if (score >= 55) {
+      recommendation =
+        "Conditions look reasonable. " +
+        "Stay flexible and be prepared to adjust your position " +
+        "or camera settings as conditions change.";
+    } else {
+      recommendation =
+        "Conditions may be challenging. " +
+        "Consider a sheltered location, allow extra time and " +
+        "be prepared to raise ISO if light is limited.";
+    }
+  }
+
+  document.getElementById("planRecommendation").textContent =
+    recommendation;
+}
+
+
+function buildMyShootPlan() {
+
+  if (selectedLatitude === null || selectedLongitude === null) {
+    document.getElementById("myShootPlan").style.display = "block";
+    document.getElementById("myShootPlan").innerHTML =
+      "<strong>Please choose a location first.</strong>";
+    return;
+  }
+
+  updateSpeciesIntelligence();
+  updateSeasonalGuide();
+  updateCameraSettings();
+  updatePhotographyScore();
+  updateBestTime();
+  updateShootAlerts();
+  updateHotspotSummary();
+
+  const species =
+    document.getElementById("species").value;
+
+  const location =
+    document.getElementById("locationStatus").textContent
+      .split("\n")[0] ||
+    "Selected location";
+
+  const bestTime =
+    document.getElementById("bestTimeMain").textContent;
+
+  const score =
+    document.getElementById("scoreNumber").textContent;
+
+  const scoreLabel =
+    document.getElementById("scoreLabel").textContent;
+
+  const temperature =
+    document.getElementById("temperature").textContent;
+
+  const wind =
+    document.getElementById("wind").textContent;
+
+  const cloud =
+    document.getElementById("cloud").textContent;
+
+  const shutter =
+    document.getElementById("settingShutter").textContent;
+
+  const aperture =
+    document.getElementById("settingAperture").textContent;
+
+  const iso =
+    document.getElementById("settingISO").textContent;
+
+  const focus =
+    document.getElementById("settingFocus").textContent;
+
+  const drive =
+    document.getElementById("settingDrive").textContent;
+
+  const records =
+    document.getElementById("recordsStatus").textContent;
+
+  const intelWhere =
+    document.getElementById("intelWhere").textContent;
+
+  const intelLook =
+    document.getElementById("intelLook").textContent;
+
+  const intelCare =
+    document.getElementById("intelCare").textContent;
+
+  const seasonAdvice =
+    document.getElementById("seasonAdvice").textContent;
+
+  const alertTitle =
+    document.getElementById("alertTitle").textContent;
+
+  let recommendation =
+    "Use the suggested window as your main photography period and adapt your settings to what you find in the field.";
+
+  if (score === "80%" || score === "90%" || score === "100%") {
+    recommendation =
+      "This looks like a strong shoot opportunity. Arrive early, get into position before the best window and keep your setup ready.";
+  } else if (parseInt(score) >= 55) {
+    recommendation =
+      "Conditions are reasonable. Stay flexible and be prepared to move or adjust settings as the light and wildlife change.";
+  } else {
+    recommendation =
+      "Conditions are challenging. Consider shelter, allow extra time and be prepared to raise ISO or change your position.";
+  }
+
+  document.getElementById("myShootPlan").innerHTML =
+    '<div class="plan-summary-row">' +
+      '<span class="plan-summary-label">📍 Where</span><br><strong>' +
+      location + '</strong>' +
+    '</div>' +
+
+    '<div class="plan-summary-row">' +
+      '<span class="plan-summary-label">🐦 Target</span><br><strong>' +
+      species + '</strong>' +
+    '</div>' +
+
+    '<div class="plan-summary-row">' +
+      '<span class="plan-summary-label">⭐ Opportunity</span><br><strong>' +
+      score + ' — ' + scoreLabel + '</strong>' +
+    '</div>' +
+
+    '<div class="plan-summary-row">' +
+      '<span class="plan-summary-label">🕐 Go</span><br><strong>' +
+      bestTime + '</strong>' +
+    '</div>' +
+
+    '<div class="plan-summary-row">' +
+      '<span class="plan-summary-label">🌦️ Conditions</span><br><strong>' +
+      temperature + ' · ' + wind + ' wind · ' + cloud + ' cloud</strong>' +
+    '</div>' +
+
+    '<div class="plan-summary-row">' +
+      '<span class="plan-summary-label">📷 Camera setup</span><br><strong>' +
+      shutter + ' · ' + aperture + ' · ' + iso + '<br>' +
+      focus + ' · ' + drive + '</strong>' +
+    '</div>' +
+
+    '<div class="plan-summary-row">' +
+      '<span class="plan-summary-label">🐾 Wildlife records</span><br><strong>' +
+      records + '</strong>' +
+    '</div>' +
+
+    '<div class="plan-summary-row">' +
+      '<span class="plan-summary-label">📍 Where to look</span><br>' +
+      intelWhere +
+    '</div>' +
+
+    '<div class="plan-summary-row">' +
+      '<span class="plan-summary-label">👀 What to look for</span><br>' +
+      intelLook +
+    '</div>' +
+
+    '<div class="plan-summary-row">' +
+      '<span class="plan-summary-label">📅 Seasonal note</span><br>' +
+      seasonAdvice +
+    '</div>' +
+
+    '<div class="plan-summary-row">' +
+      '<span class="plan-summary-label">⚠️ Safety / care</span><br>' +
+      intelCare +
+    '</div>' +
+
+    '<div class="plan-summary-recommendation">' +
+      '<strong>' + alertTitle + '</strong><br>' +
+      recommendation +
+    '</div>';
+
+  document.getElementById("myShootPlan").style.display = "block";
+
+  document.getElementById("myShootPlan").scrollIntoView({
+    behavior: "smooth",
+    block: "start"
+  });
+}
+
+function getSavedLocations() {
+  try {
+    return JSON.parse(localStorage.getItem("wildshotSavedLocations") || "[]");
+  } catch (error) {
+    return [];
+  }
+}
+
+function saveSavedLocations(locations) {
+  localStorage.setItem(
+    "wildshotSavedLocations",
+    JSON.stringify(locations)
+  );
+}
+
+function saveCurrentLocation() {
+
+  if (selectedLatitude === null || selectedLongitude === null) {
+
+    alert("Choose a location first.");
+
+    return;
+  }
+
+  const nameInput =
+    document.getElementById("saveLocationName");
+
+  const name =
+    nameInput.value.trim();
+
+  if (!name) {
+
+    alert("Please give this location a name.");
+
+    nameInput.focus();
+
+    return;
+  }
+
+  const locations =
+    getSavedLocations();
+
+  locations.push({
+    name: name,
+    latitude: selectedLatitude,
+    longitude: selectedLongitude
+  });
+
+  saveSavedLocations(locations);
+
+  nameInput.value = "";
+
+  renderSavedLocations();
+  setTimeout(updateTripPlan, 300);
+  setTimeout(updateSpeciesIntelligence, 300);
+}
+
+function selectSavedLocation(index) {
+
+  const locations =
+    getSavedLocations();
+
+  const location =
+    locations[index];
+
+  if (!location) return;
+
+  setLocation(
+    location.latitude,
+    location.longitude,
+    location.name
+  );
+
+  document.getElementById("locationStatus").innerHTML =
+    "<strong>" + location.name + "</strong><br>" +
+    location.latitude.toFixed(5) + ", " +
+    location.longitude.toFixed(5);
+
+  window.scrollTo({
+    top: 0,
+    behavior: "smooth"
+  });
+}
+
+function deleteSavedLocation(event, index) {
+
+  event.stopPropagation();
+
+  const locations =
+    getSavedLocations();
+
+  locations.splice(index, 1);
+
+  saveSavedLocations(locations);
+
+  renderSavedLocations();
+}
+
+function renderSavedLocations() {
+
+  const list =
+    document.getElementById("savedList");
+
+  const locations =
+    getSavedLocations();
+
+  list.innerHTML = "";
+
+  if (!locations.length) {
+
+    list.innerHTML =
+      '<div class="small">No saved locations yet.</div>';
+
+    return;
+  }
+
+  locations.forEach(function(location, index) {
+
+    const item =
+      document.createElement("div");
+
+    item.className =
+      "saved-location";
+
+    item.onclick = function() {
+      selectSavedLocation(index);
+    };
+
+    item.innerHTML =
+      '<div class="saved-location-name">📍 ' +
+      location.name +
+      '</div>' +
+
+      '<div class="saved-location-info">' +
+      location.latitude.toFixed(5) +
+      ", " +
+      location.longitude.toFixed(5) +
+      '</div>' +
+
+      '<button class="delete-save" ' +
+      'onclick="deleteSavedLocation(event,' +
+      index +
+      ')">Remove</button>';
+
+    list.appendChild(item);
+  });
+}
+
+function startAnalysis() {
+  const species = document.getElementById("species").value;
+  updateSpeciesIntelligence();
+  updateSeasonalGuide();
+  updateSeasonalGuide();
+  updateCameraSettings();
+  updatePhotographyScore();
+  updateShootAlerts();
+  setTimeout(updateTripPlan, 100);
+  searchWildlifeRecords();
+  const camera = document.getElementById("camera").value;
+  const lens = document.getElementById("lens").value;
+  const time = document.getElementById("time").value;
+
+  document.getElementById("result").style.display = "block";
+
+  if (selectedLatitude === null) {
+    document.getElementById("resultText").textContent =
+      "Please choose a location first.";
+    return;
+  }
+
+  document.getElementById("resultText").innerHTML =
+    "<strong>" + species + "</strong><br><br>" +
+    "📷 Camera: " + camera + "<br>" +
+    "🔭 Lens: " + lens + "<br>" +
+    "🕐 Time: " + time + "<br><br>" +
+    "📍 Location: " + selectedLatitude.toFixed(5) + ", " +
+    selectedLongitude.toFixed(5);
+}
+window.addEventListener("load", function() {
+  setTimeout(initialiseMap, 100);
+  updateCameraSettings();
+});
+</script>
+</body>
+</html>
